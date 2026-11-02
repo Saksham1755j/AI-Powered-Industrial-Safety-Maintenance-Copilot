@@ -1,0 +1,7 @@
+incident_id,timestamp,location_zone,violation_type,severity,worker_id,confidence,details,status
+INC-1793644524-001,2026-11-03 00:05:24,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-01,0.866,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN
+INC-1793644524-002,2026-11-03 00:05:24,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-02,0.853,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN
+INC-1793644524-003,2026-11-03 00:05:24,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-03,0.825,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN
+INC-1793646220-004,2026-11-03 00:33:40,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-01,0.866,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN
+INC-1793646220-005,2026-11-03 00:33:40,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-02,0.853,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN
+INC-1793646220-006,2026-11-03 00:33:40,Gate 02 Perimeter Surveillance,"Missing: HELMET, MASK",LOW,OP-03,0.825,"Missing gear detected: helmet, mask. Area requires full compliance.",OPEN

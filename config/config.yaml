@@ -1,0 +1,51 @@
+# AI-Powered Industrial Safety & Maintenance Copilot Configuration
+
+application:
+  name: "Industrial Safety & Maintenance Copilot"
+  version: "1.0.0"
+  log_level: "INFO"
+
+ppe_detection:
+  model_name: "yolov8n.pt"  # Pre-trained base weights or custom PPE weights
+  confidence_threshold: 0.40
+  iou_threshold: 0.45
+  enforce_ppe:
+    - hardhat
+    - vest
+    - mask
+  colors:
+    person: "#00E5FF"
+    hardhat: "#00E676"
+    vest: "#FFD600"
+    mask: "#7C4DFF"
+    violation: "#FF1744"
+    safe: "#00E676"
+
+predictive_maintenance:
+  vibration_limits:
+    good: 2.8          # mm/s RMS (ISO 10816-1 Class II)
+    acceptable: 4.5
+    unsatisfactory: 7.1
+    critical: 11.2
+  temperature_limits:
+    warning: 75.0      # °C
+    critical: 90.0     # °C
+  pressure_limits:
+    nominal: 5.5       # bar
+    max_tolerance: 8.5
+  acoustic_limits:
+    warning_db: 85.0
+    critical_db: 95.0
+  rul_model_path: "models/weights/trained_rul_model.joblib"
+
+copilot:
+  retrieval_top_k: 3
+  similarity_threshold: 0.25
+  standards:
+    - "OSHA 1910 - General Industry Safety"
+    - "ISO 10816-1 - Mechanical Vibration Evaluation"
+    - "NFPA 70E - Electrical Safety in the Workplace"
+
+storage:
+  audit_logs_path: "data/audit_logs.csv"
+  reports_dir: "reports"

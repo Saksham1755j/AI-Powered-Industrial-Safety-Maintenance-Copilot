@@ -1,0 +1,116 @@
+/* Enterprise Industrial Control SCADA Styles */
+
+:root {
+    --bg-primary: #0A0F1D;
+    --bg-secondary: #111827;
+    --bg-card: #1F2937;
+    --border-color: #374151;
+    --text-primary: #F9FAFB;
+    --text-secondary: #9CA3AF;
+    --accent-blue: #00E5FF;
+    --accent-indigo: #6366F1;
+    --status-safe: #10B981;
+    --status-warning: #F59E0B;
+    --status-danger: #EF4444;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Metric / KPI Card */
+.kpi-card {
+    background: linear-gradient(145deg, #131D31 0%, #1A2640 100%);
+    border: 1px solid #2A3B5C;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kpi-card:hover {
+    border-color: var(--accent-blue);
+    transform: translateY(-2px);
+}
+
+.kpi-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin: 8px 0 4px 0;
+}
+
+.kpi-subtext {
+    font-size: 12px;
+    color: #6B7280;
+}
+
+/* Severity Badges */
+.badge-critical {
+    background: rgba(239, 68, 68, 0.15);
+    color: #EF4444;
+    border: 1px solid #EF4444;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.badge-high {
+    background: rgba(249, 115, 22, 0.15);
+    color: #F97316;
+    border: 1px solid #F97316;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.badge-medium {
+    background: rgba(245, 158, 11, 0.15);
+    color: #F59E0B;
+    border: 1px solid #F59E0B;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.badge-low {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+    border: 1px solid #10B981;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+/* Chat Bubbles */
+.chat-bubble-user {
+    background-color: #1E293B;
+    border-left: 4px solid #38BDF8;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    color: #F1F5F9;
+}
+
+.chat-bubble-bot {
+    background-color: #0F172A;
+    border-left: 4px solid #00E5FF;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    color: #E2E8F0;
+}

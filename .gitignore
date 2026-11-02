@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Ultralytics / YOLO
+yolov8*.pt
+runs/
+*.onnx
+
+# Data & Models
+models/weights/*.joblib
+models/weights/*.pt
+!models/weights/trained_rul_model.joblib
+
+# Streamlit
+.streamlit/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
