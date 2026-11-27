@@ -158,7 +158,8 @@ def create_compliance_donut_chart(severity_breakdown: Dict[str, int]) -> go.Figu
         "LOW": "#4CAF50",
         "MEDIUM": "#FFB300",
         "HIGH": "#FB8C00",
-        "CRITICAL": "#E53935"
+        "CRITICAL": "#E53935",
+        "NEEDS_REVIEW": "#78909C"
     }
     chart_colors = [colors_dict.get(l, "#90A4AE") for l in labels]
 

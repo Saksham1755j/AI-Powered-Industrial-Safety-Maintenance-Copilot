@@ -28,14 +28,14 @@ class TestSafetyAudit(unittest.TestCase):
                 "status": "VIOLATION"
             }
         ]
-        # First event triggers new incident
-        incidents1 = self.tracker.record_frame_event(detections, zone_name="Zone Test A")
+        # First event triggers new incident in overhead crane danger zone
+        incidents1 = self.tracker.record_frame_event(detections, zone_name="Overhead Crane Zone A")
         self.assertEqual(len(incidents1), 1)
         self.assertEqual(incidents1[0]["severity"], "CRITICAL")
         self.assertTrue(os.path.exists(self.test_log))
 
         # Immediate repeat should be debounced
-        incidents2 = self.tracker.record_frame_event(detections, zone_name="Zone Test A")
+        incidents2 = self.tracker.record_frame_event(detections, zone_name="Overhead Crane Zone A")
         self.assertEqual(len(incidents2), 0)
 
     def test_pdf_report_generation(self):

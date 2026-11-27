@@ -1,9 +1,12 @@
 streamlit>=1.35.0
 ultralytics>=8.2.0
+onnxruntime==1.30.0
 opencv-python-headless>=4.8.0
 torch>=2.0.0
 torchvision>=0.15.0
-scikit-learn>=1.4.0
+# Persisted NLP and predictive-maintenance artifacts were trained with 1.8.0.
+# Joblib/pickle models depend on scikit-learn internals and are not forward-compatible.
+scikit-learn==1.8.0
 xgboost>=2.0.0
 pandas>=2.0.0
 numpy>=1.24.0

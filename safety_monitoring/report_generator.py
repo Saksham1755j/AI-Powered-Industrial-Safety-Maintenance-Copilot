@@ -9,6 +9,7 @@ import datetime
 from io import BytesIO
 from typing import Dict, List, Any, Optional
 import pandas as pd
+from utils.helpers import generate_sha256_digest
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -39,6 +40,14 @@ class SafetyReportGenerator:
         Returns the path of the generated PDF file.
         """
         timestamp_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        verification_hash = generate_sha256_digest({
+            "generated_at": timestamp_str,
+            "plant_name": plant_name,
+            "auditor_name": auditor_name,
+            "compliance_metrics": compliance_metrics,
+            "incidents": incidents,
+        })
+        display_hash = " ".join(verification_hash[index:index + 8] for index in range(0, len(verification_hash), 8))
         filename = f"Safety_Audit_Report_{timestamp_str}.pdf"
         file_path = os.path.join(self.output_dir, filename)
 
@@ -129,13 +138,14 @@ class SafetyReportGenerator:
 
         # Violation Severity Distribution Table
         elements.append(Paragraph("Violation Severity Breakdown", h2_style))
-        sev = compliance_metrics.get("severity_breakdown", {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0})
+        sev = compliance_metrics.get("severity_breakdown", {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0, "NEEDS_REVIEW": 0})
         sev_data = [
             ["Severity Tier", "Count", "Recommended Regulatory Response"],
-            ["CRITICAL (Multiple Missing PPE / Hazardous Zone)", str(sev.get("CRITICAL", 0)), "Immediate work stoppage & emergency interlock"],
-            ["HIGH (Hardhat Missing in Overhead Area)", str(sev.get("HIGH", 0)), "Direct supervisor alert & worker reassignment"],
-            ["MEDIUM (High-Vis Vest Missing in Traffic Zone)", str(sev.get("MEDIUM", 0)), "Verbal warning & corrective equipment issuance"],
-            ["LOW (Mask / Minor Secondary Gear Missing)", str(sev.get("LOW", 0)), "Shift-end safety log record"]
+            ["CRITICAL (Imminent Life-Threatening Hazard)", str(sev.get("CRITICAL", 0)), "Immediate work stoppage & emergency interlock"],
+            ["HIGH (Primary PPE Missing – High Confidence)", str(sev.get("HIGH", 0)), "Direct supervisor alert & worker reassignment"],
+            ["MEDIUM (Secondary PPE Missing / Low-Conf Primary)", str(sev.get("MEDIUM", 0)), "Verbal warning & corrective equipment issuance"],
+            ["LOW (Ancillary Gear Missing)", str(sev.get("LOW", 0)), "Shift-end safety log record"],
+            ["NEEDS_REVIEW (Low-Confidence Detection)", str(sev.get("NEEDS_REVIEW", 0)), "Manual inspector verification required"]
         ]
         sev_table = Table(sev_data, colWidths=[180, 70, 290])
         sev_table.setStyle(TableStyle([
@@ -182,7 +192,7 @@ class SafetyReportGenerator:
         # Signatures
         sig_data = [
             ["Certified Safety Officer Signature:", "Automated AI Copilot Verification Hash:"],
-            ["_____________________________________", f"SHA-256: {abs(hash(timestamp_str)):016x}"]
+            ["_____________________________________", Paragraph(f"SHA-256:<br/>{display_hash}", table_cell_style)]
         ]
         sig_table = Table(sig_data, colWidths=[270, 270])
         sig_table.setStyle(TableStyle([

@@ -74,9 +74,28 @@ class TestDatabaseModule(unittest.TestCase):
         self.assertEqual(len(crit_only), 1)
         self.assertEqual(crit_only[0]["incident_id"], "INC-1")
 
+        # Filter by search_query matching location_zone
+        inc_zone = Incident(
+            incident_id="INC-ZONE-01",
+            timestamp="2026-11-03 16:00:00",
+            category="PPE violation",
+            severity="MEDIUM",
+            violation_type="No Mask",
+            confidence=0.88,
+            evidence_path="",
+            description="Inspection record",
+            preventive_action="Provide mask",
+            location_zone="Paint Spray Booth 04",
+            worker_id="WORKER-44"
+        )
+        self.db.insert_incident(inc_zone)
+        zone_results = self.db.filter_incidents(search_query="Paint Spray")
+        self.assertEqual(len(zone_results), 1)
+        self.assertEqual(zone_results[0]["incident_id"], "INC-ZONE-01")
+
         # Stats
         stats = self.db.get_statistics()
-        self.assertEqual(stats["total_incidents"], 2)
+        self.assertEqual(stats["total_incidents"], 3)
         self.assertEqual(stats["critical_incidents"], 1)
 
 if __name__ == "__main__":

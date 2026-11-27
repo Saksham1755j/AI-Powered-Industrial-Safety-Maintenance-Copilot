@@ -9,6 +9,8 @@ import time
 import datetime
 import pandas as pd
 from typing import Dict, List, Any, Optional
+from modules.computer_vision.ppe_compliance import _classify_ppe_severity
+from config.settings import SEVERITY_MIN_CONFIDENCE_THRESHOLD
 
 class SafetyViolationTracker:
     def __init__(self, log_path: str = "data/audit_logs.csv"):
@@ -63,19 +65,21 @@ class SafetyViolationTracker:
         for idx, person in enumerate(persons):
             missing_gear = person.get("missing_ppe", [])
             worker_id = f"{worker_id_prefix}-{idx + 1:02d}"
+            det_confidence = float(person.get("confidence", 0.0))
 
             if missing_gear:
-                # Severity determination
-                if "hardhat" in missing_gear and "vest" in missing_gear:
-                    severity = "CRITICAL"
-                elif "hardhat" in missing_gear:
-                    severity = "HIGH"
-                elif "vest" in missing_gear:
-                    severity = "MEDIUM"
-                else:
-                    severity = "LOW"
+                # Use the shared evidence-based severity classifier.
+                # detection_confidence is kept STRICTLY separate from severity.
+                severity, violation_type = _classify_ppe_severity(
+                    flagged_violations=missing_gear,
+                    detection_confidence=det_confidence,
+                    location_zone=zone_name,
+                )
 
-                violation_type = f"Missing: {', '.join(missing_gear).upper()}"
+                # If confidence was too low to classify, skip logging a full incident
+                # but record as NEEDS_REVIEW rather than silently dropping or escalating.
+                if severity == "NEEDS_REVIEW":
+                    violation_type = f"Low-Confidence PPE Alert (conf={det_confidence:.2f}); verify: {', '.join(missing_gear).upper()}"
                 incident_key = f"{zone_name}_{worker_id}_{violation_type}"
 
                 # Debounce: avoid duplicate spamming if logged within the last 15 seconds
@@ -91,8 +95,13 @@ class SafetyViolationTracker:
                         "violation_type": violation_type,
                         "severity": severity,
                         "worker_id": worker_id,
-                        "confidence": round(person.get("confidence", 0.85), 3),
-                        "details": f"Missing gear detected: {', '.join(missing_gear)}. Area requires full compliance.",
+                        # Store raw detection confidence separately — not as severity.
+                        "confidence": round(det_confidence, 3),
+                        "details": (
+                            f"Missing gear detected: {', '.join(missing_gear)}. "
+                            f"Detection confidence: {det_confidence:.2f}. "
+                            f"Area requires full PPE compliance."
+                        ),
                         "status": "OPEN",
                         "timestamp_ts": now_ts
                     }
@@ -117,8 +126,8 @@ class SafetyViolationTracker:
         compliance_rate = (compliant_count / total_p) * 100.0
         compliance_rate = max(0.0, min(100.0, compliance_rate))
 
-        # Severity breakdown
-        severities = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
+        # Severity breakdown — includes NEEDS_REVIEW tier
+        severities = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0, "NEEDS_REVIEW": 0}
         for inc in self.history:
             s = inc.get("severity", "LOW")
             severities[s] = severities.get(s, 0) + 1

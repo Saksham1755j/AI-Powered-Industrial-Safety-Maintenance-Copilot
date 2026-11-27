@@ -1,0 +1,21 @@
+{
+  "approved_for_deployment": true,
+  "model_path": "C:\\Users\\admin\\Desktop\\CSE471-2 Project\\models\\weights\\ppe_yolov8n_archive.pt",
+  "sha256": "45f1e44246e9769219e1eada7a983e2d30975743e51d04f84957b59cc1ada043",
+  "evaluation_report": "C:\\Users\\admin\\Desktop\\CSE471-2 Project\\runs\\ppe\\eval\\archive_ppe_evaluation.json",
+  "classes": {
+    "0": "helmet",
+    "1": "gloves",
+    "2": "vest",
+    "3": "boots",
+    "4": "goggles",
+    "5": "Person",
+    "6": "no_helmet",
+    "7": "no_goggle",
+    "8": "no_gloves",
+    "9": "no_boots",
+    "10": "forklift"
+  },
+  "approved_at_utc": "2026-11-17T06:10:44.782126+00:00",
+  "model_name": "YOLOv8n-PPE-Archive-Trained"
+}

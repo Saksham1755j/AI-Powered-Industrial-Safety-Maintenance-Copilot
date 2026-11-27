@@ -217,7 +217,7 @@ class PredictiveMaintenanceEngine:
         """
         Executes real inference on a machinery telemetry input record.
         """
-        if self.rul_model is None or self.scaler is None:
+        if self.rul_model is None or self.scaler is None or self.failure_classifier is None or self.anomaly_detector is None:
             self._load_or_train()
 
         input_df = pd.DataFrame([{col: input_data.get(col, 0.0) for col in self.feature_columns}])

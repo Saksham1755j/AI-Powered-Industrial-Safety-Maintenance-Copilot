@@ -51,9 +51,8 @@ class PPEDetector:
 
     def _load_model(self, path: str) -> YOLO:
         """Loads YOLO model from disk."""
-        if not os.path.exists(path):
-            # Fallback to yolov8n if path is not yet present
-            return YOLO("yolov8n.pt")
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Required YOLO model artifact was not found: {path}")
         return YOLO(path)
 
     def detect(
@@ -156,11 +155,14 @@ class PPEDetector:
                         if lbl not in person["ppe_found"]:
                             person["ppe_found"].append(lbl)
 
-            # Check if any required item was not explicitly found or is marked as missing
+            # Only add a violation for required items that were explicitly detected
+            # as MISSING via a "no_X" class label spatially associated with this person.
+            # Do NOT infer absence from other workers' detections being absent near this person.
+            # (The old logic flagged a violation if PPE was detected anywhere in the frame
+            # but not on this person — causing massive false positives on multi-worker images.)
             for req in required_ppe:
-                if req in person["violations"] or (req not in person["ppe_found"] and len(detected_ppe_items) > 0):
-                    if req not in person["violations"]:
-                        person["violations"].append(req)
+                if req in person["violations"]:
+                    continue  # already flagged by explicit "no_X" detection
 
             if person["violations"]:
                 person["status"] = "VIOLATION"

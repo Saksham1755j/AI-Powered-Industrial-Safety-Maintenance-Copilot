@@ -1,0 +1,13 @@
+# Candidate PPE model promotion policy. These are deployment gates, not results.
+# A release must meet every applicable gate on an independent, leakage-safe test
+# split before training/ppe/promote.py can activate it.
+minimum:
+  precision: 0.55
+  recall: 0.55
+  f1: 0.55
+  map50: 0.60
+  map50_95: 0.35
+minimum_class_map50:
+  no_helmet: 0.50
+  no_vest: 0.50
+

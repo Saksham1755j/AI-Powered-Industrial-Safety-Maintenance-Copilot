@@ -12,7 +12,9 @@ from modules.database.models import Incident
 class DatabaseManager:
     def __init__(self, db_path: str = DATABASE_PATH):
         self.db_path = db_path
-        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        parent_dir = os.path.dirname(self.db_path)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:
@@ -38,9 +40,17 @@ class DatabaseManager:
                     preventive_action TEXT NOT NULL,
                     status TEXT DEFAULT 'OPEN',
                     location_zone TEXT DEFAULT 'Main Floor',
-                    worker_id TEXT DEFAULT 'WORKER-01'
+                    worker_id TEXT DEFAULT 'WORKER-01',
+                    maintenance_risk TEXT DEFAULT NULL
                 )
             """)
+            # Migrate existing databases: add maintenance_risk column if absent
+            try:
+                cursor.execute("ALTER TABLE incidents ADD COLUMN maintenance_risk TEXT DEFAULT NULL")
+            except sqlite3.OperationalError as exc:
+                if "duplicate column name" not in str(exc).lower():
+                    raise
+
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_timestamp ON incidents(timestamp)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_severity ON incidents(severity)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_category ON incidents(category)")
@@ -54,11 +64,11 @@ class DatabaseManager:
         try:
             cursor = conn.cursor()
             cursor.execute("""
-                INSERT OR REPLACE INTO incidents (
+                INSERT OR IGNORE INTO incidents (
                     incident_id, timestamp, category, severity, violation_type,
                     confidence, evidence_path, description, preventive_action,
-                    status, location_zone, worker_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, location_zone, worker_id, maintenance_risk
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 incident.incident_id,
                 incident.timestamp,
@@ -71,10 +81,11 @@ class DatabaseManager:
                 incident.preventive_action,
                 incident.status,
                 incident.location_zone,
-                incident.worker_id
+                incident.worker_id,
+                incident.maintenance_risk
             ))
             conn.commit()
-            return True
+            return cursor.rowcount == 1
         except Exception as e:
             print(f"Error inserting incident {incident.incident_id}: {e}")
             return False
@@ -121,9 +132,9 @@ class DatabaseManager:
             params.append(end_date)
 
         if search_query:
-            query += " AND (description LIKE ? OR violation_type LIKE ? OR worker_id LIKE ? OR incident_id LIKE ?)"
+            query += " AND (description LIKE ? OR violation_type LIKE ? OR worker_id LIKE ? OR incident_id LIKE ? OR location_zone LIKE ?)"
             wildcard = f"%{search_query}%"
-            params.extend([wildcard, wildcard, wildcard, wildcard])
+            params.extend([wildcard, wildcard, wildcard, wildcard, wildcard])
 
         query += " ORDER BY timestamp DESC"
 
@@ -137,7 +148,12 @@ class DatabaseManager:
             conn.close()
 
     def get_statistics(self) -> Dict[str, Any]:
-        """Calculates aggregated metrics for SCADA overview dashboard."""
+        """Calculates aggregated metrics for SCADA overview dashboard.
+
+        NOTE: 'critical_incidents' counts only genuine CRITICAL safety incidents.
+        Maintenance-level ISO severity (stored in maintenance_risk field) is
+        deliberately excluded from these safety KPIs.
+        """
         conn = self._get_connection()
         try:
             cursor = conn.cursor()
@@ -146,11 +162,19 @@ class DatabaseManager:
             cursor.execute("SELECT COUNT(*) FROM incidents")
             total_incidents = cursor.fetchone()[0]
 
-            # Critical count
+            # Actionable critical safety incidents only
             cursor.execute("SELECT COUNT(*) FROM incidents WHERE severity = 'CRITICAL'")
             critical_incidents = cursor.fetchone()[0]
 
-            # Severity distribution
+            # High-priority (CRITICAL + HIGH) for alert banner
+            cursor.execute("SELECT COUNT(*) FROM incidents WHERE severity IN ('CRITICAL', 'HIGH')")
+            high_priority_incidents = cursor.fetchone()[0]
+
+            # Incidents needing manual review (low-confidence detections)
+            cursor.execute("SELECT COUNT(*) FROM incidents WHERE severity = 'NEEDS_REVIEW'")
+            needs_review_count = cursor.fetchone()[0]
+
+            # Severity distribution — includes all tiers
             cursor.execute("SELECT severity, COUNT(*) FROM incidents GROUP BY severity")
             severity_counts = {row[0]: row[1] for row in cursor.fetchall()}
 
@@ -168,12 +192,22 @@ class DatabaseManager:
             """)
             daily_trend = {row[0]: row[1] for row in cursor.fetchall()}
 
+            # Recent incidents
+            cursor.execute(
+                "SELECT * FROM incidents ORDER BY timestamp DESC LIMIT 10"
+            )
+            recent_rows = cursor.fetchall()
+            recent_incidents = [dict(row) for row in recent_rows]
+
             return {
                 "total_incidents": total_incidents,
                 "critical_incidents": critical_incidents,
+                "high_priority_incidents": high_priority_incidents,
+                "needs_review_count": needs_review_count,
                 "severity_counts": severity_counts,
                 "category_counts": category_counts,
-                "daily_trend": daily_trend
+                "daily_trend": daily_trend,
+                "recent_incidents": recent_incidents,
             }
         finally:
             conn.close()
